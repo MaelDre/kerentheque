@@ -1,0 +1,1 @@
+{% load category_icons %}{# Decorative category thumbnail: the category name is always written next to it. #}{% with icon=item.category|category_icon %}<span class="thumb {{ icon.tint }}"><img src="{{ icon.src }}" alt="" width="32" height="32"></span>{% endwith %}

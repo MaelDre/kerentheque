@@ -52,8 +52,12 @@ class ProjectBannerTests(TestCase):
             self.assertContains(response, BANNER)
             banner = response.content.decode().split(BANNER)[1].split("</aside>")[0]
             self.assertIn(PROJECT_LINK, banner)
-            # Secondary action: "Filtrer" stays the only primary button on the page.
-            self.assertIn('class="secondary"', banner)
+            # Gold call button on the brand banner, not the primary style: "Ajouter un objet" stays the primary action.
+            self.assertIn('role="button" class="call"', banner)
+            self.assertNotIn('class="secondary"', banner)
+            # Decorative wave at the bottom, hidden from assistive technologies.
+            self.assertIn('class="wave wave-band"', banner)
+            self.assertIn('aria-hidden="true"', banner)
 
     def test_no_banner_elsewhere(self):
         item = make_item()

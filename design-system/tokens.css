@@ -1,18 +1,20 @@
-/* Prêt commun — generated from tokens.json */
+/* Kerentheque — generated from tokens.json */
 @font-face{font-family:"Outfit";src:url("fonts/Outfit-Variable.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Atkinson Hyperlegible Next";src:url("fonts/AtkinsonHyperlegibleNext-Variable.ttf") format("truetype");font-weight:200 800;font-style:normal;font-display:swap}
 :root{
-  --surface:#fbf8f2;
+  --surface:#f8f5ee;
   --surface-raised:#ffffff;
-  --surface-sunken:#f0ebe0;
-  --ink:#1d2b2a;
-  --ink-muted:#526160;
-  --border:#d8d0bf;
-  --border-strong:#7a8582;
-  --brand:#1d6b5a;
+  --surface-sunken:#e6f1f4;
+  --ink:#14283a;
+  --ink-muted:#4f6272;
+  --border:#cfdde3;
+  --border-strong:#5f7b8a;
+  --brand:#0d6c93;
   --on-brand:#ffffff;
-  --brand-tint:#d9ebe5;
-  --accent:#e3a72f;
+  --brand-tint:#d6eef6;
+  --accent:#ffb84a;
+  --accent-tint:#ffe6bd;
+  --coral:#e8634a;
   --danger:#b3261e;
   --on-danger:#ffffff;
   --space-1:4px;
@@ -21,9 +23,9 @@
   --space-4:16px;
   --space-6:24px;
   --space-8:32px;
-  --radius-sm:4px;
-  --radius-md:8px;
-  --radius-lg:16px;
+  --radius-sm:6px;
+  --radius-md:12px;
+  --radius-lg:18px;
   --radius-pill:999px;
   --font-display:Outfit, "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --font-sans:"Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;

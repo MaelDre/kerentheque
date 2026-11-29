@@ -11,6 +11,10 @@
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
 <body>
+  {# Minimal header: logo only, no menu, so the page renders without any request context. #}
+  <header class="container">
+    <nav><ul><li><a href="/" class="brand title">{% include "includes/wave.html" with variant="logo" %}Kerentheque</a></li></ul></nav>
+  </header>
   <main class="container">
     <article>
       <header><h1>Une erreur est survenue</h1></header>

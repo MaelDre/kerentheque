@@ -14,7 +14,7 @@
   <header class="container">
     <nav>
       <ul>
-        <li><a href="{% url 'items:catalog' %}" class="brand title">Kerentheque</a></li>
+        <li><a href="{% url 'items:catalog' %}" class="brand title">{% include "includes/wave.html" with variant="logo" %}Kerentheque</a></li>
       </ul>
       <ul>
         <li><a href="{% url 'project' %}">Le projet</a></li>

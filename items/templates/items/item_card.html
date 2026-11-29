@@ -1,4 +1,7 @@
 <article class="item-card">
-  <h3><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></h3>
-  <p class="small meta">{{ item.category }} · {% if user.is_authenticated %}{{ item.owner.pseudo }} · {% endif %}{{ item.owner.neighborhood }}</p>
+  {% include "items/category_thumb.html" %}
+  <div class="item-card-body">
+    <h3><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></h3>
+    <p class="small meta">{{ item.category }} · {% if user.is_authenticated %}{{ item.owner.pseudo }} · {% endif %}{{ item.owner.neighborhood }}</p>
+  </div>
 </article>
