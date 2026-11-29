@@ -1,6 +1,10 @@
 /* Composants propres à Kerentheque. Uniquement des tokens du design system. */
 
 body > header nav { flex-wrap: wrap; }
+/* An <a role="button"> in the nav also matches Pico's nav link rule (-12px top and
+   bottom margins), but Pico's nav button rule only resets the bottom one. The
+   leftover top margin lifts the button text above the neighbouring links. */
+body > header nav [role="button"] { margin-top: 0; }
 .brand { color: var(--ink); text-decoration: none; }
 
 /* Messages flash : le texte porte le sens, la couleur le renforce.
