@@ -8,11 +8,14 @@
     {% for item in items %}
       <li>
         <article class="item-card">
-          <h3><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></h3>
-          <p class="small meta">{{ item.category }} · ajouté le {{ item.created_at|date:"j F Y" }}</p>
-          <div class="actions">
-            <a href="{% url 'items:edit' item.pk %}">Modifier</a>
-            <a href="{% url 'items:delete' item.pk %}">Supprimer</a>
+          {% include "items/category_thumb.html" %}
+          <div class="item-card-body">
+            <h3><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></h3>
+            <p class="small meta">{{ item.category }} · ajouté le {{ item.created_at|date:"j F Y" }}</p>
+            <div class="actions">
+              <a href="{% url 'items:edit' item.pk %}">Modifier</a>
+              <a href="{% url 'items:delete' item.pk %}">Supprimer</a>
+            </div>
           </div>
         </article>
       </li>

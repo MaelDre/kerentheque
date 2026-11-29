@@ -44,14 +44,15 @@
   --pico-primary-hover-border: color-mix(in srgb, var(--brand) 80%, black);
   --pico-primary-hover-underline: color-mix(in srgb, var(--brand) 80%, black);
 
-  /* Secondary actions: raised surface, strong border, ink text */
-  --pico-secondary: var(--ink);
+  /* Secondary actions: raised surface, brand border (2px, see below) and brand text.
+     Hover keeps the brand text on brand-tint (4.9:1). */
+  --pico-secondary: var(--brand);
   --pico-secondary-background: var(--surface-raised);
-  --pico-secondary-border: var(--border-strong);
-  --pico-secondary-inverse: var(--ink);
-  --pico-secondary-hover: var(--ink);
-  --pico-secondary-hover-background: var(--surface-sunken);
-  --pico-secondary-hover-border: var(--border-strong);
+  --pico-secondary-border: var(--brand);
+  --pico-secondary-inverse: var(--brand);
+  --pico-secondary-hover: var(--brand);
+  --pico-secondary-hover-background: var(--brand-tint);
+  --pico-secondary-hover-border: var(--brand);
 
   /* Form controls */
   --pico-form-element-background-color: var(--surface-raised);
@@ -106,6 +107,18 @@ article {
 details.dropdown > summary:not([role]):focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
+}
+/* On a full brand area the brand ring would vanish: use the light text colour (5.9:1 on brand). */
+.project-banner :focus-visible { outline-color: var(--on-brand); }
+
+/* Secondary buttons carry a 2px brand border (design system). */
+:is(button, [type="submit"], [type="button"], [role="button"]).secondary { --pico-border-width: 2px; }
+
+/* Search field: the design system's magnifier replaces Pico's own icon (same selector, loaded later).
+   Set directly rather than through --pico-icon-search so the relative URL resolves against this file. */
+input:not([type=checkbox], [type=radio], [type=range], [type=file])[type=search] {
+  background-image: url("../design-system/icons/recherche.svg");
+  background-size: 18px auto;
 }
 
 /* Touch targets: 44px minimum. */

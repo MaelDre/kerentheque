@@ -1,4 +1,4 @@
-Système de design minimal pour une application de prêt d'objets entre habitants d'une commune. Il vise la confiance et la lisibilité : fond chaud, texte très contrasté, un seul vert pour les actions. Nom de travail « Prêt commun » : à remplacer par celui de l'application.
+Système de design minimal de Kerentheque, l'application de prêt d'objets entre habitants du quartier. Il vise la confiance, la lisibilité et la bonne humeur : fond sable clair, texte marine très contrasté, un bleu océan pour les actions et une touche de sable doré et de corail, en clin d'œil à Lorient.
 
 ## Principes de rédaction
 
@@ -10,12 +10,14 @@ Système de design minimal pour une application de prêt d'objets entre habitant
 
 ## Couleur
 
-- Fond de page : `surface`. Cartes et champs : `surface-raised`. Zones en retrait : `surface-sunken`.
-- Texte : `ink` par défaut, `ink-muted` pour l'aide et les métadonnées.
-- L'action principale d'un écran est un bouton `brand` avec du texte `on-brand`. Une seule par écran ; les autres actions sont des boutons secondaires (fond `surface-raised`, bordure `border-strong`, texte `ink`).
-- `brand-tint` met en avant un contenu (objet disponible, information). `accent` ne s'emploie qu'en fond de pastille avec du texte `ink`, jamais en texte.
+- Fond de page : `surface`. Cartes et champs : `surface-raised`. Zones en retrait (barre de filtres) : `surface-sunken`.
+- Texte : `ink` par défaut, `ink-muted` pour l'aide et les lieux.
+- Le bleu `brand` porte les actions : un seul bouton principal par écran (fond `brand`, texte `on-brand`) ; les autres actions sont des boutons secondaires (fond `surface-raised`, bordure 2px `brand`, texte `brand`). Les liens sont en `brand`, soulignés.
+- `accent` (sable doré) apporte la joie : bouton d'appel sur un fond `brand` (texte `ink`), vague, repère de progression. `coral` est réservé au décor. Ni l'un ni l'autre ne s'emploie en texte ou en icône seuls.
+- Le bandeau d'accueil est un aplat `brand` avec du texte `on-brand` et une vague `accent` en bas. Une seule zone `brand` pleine par écran.
+- `brand-tint` (bleu) et `accent-tint` (sable) servent de fond aux vignettes de catégorie : alterner les deux, icône en `brand`.
 - `danger` signale une erreur ou une suppression, toujours avec un mot ou une icône : l'état ne doit jamais reposer sur la couleur seule.
-- Bordures : `border` pour séparer des cartes, `border-strong` pour tout contrôle interactif (3:1 minimum).
+- Bordures : `border` pour les cartes, `border-strong` pour tout contrôle interactif (3:1 minimum).
 - Focus clavier : anneau plein de 2px en `brand`, décalé de 2px, visible sur toutes les surfaces.
 
 ## Typographie
@@ -29,7 +31,9 @@ Système de design minimal pour une application de prêt d'objets entre habitant
 ## Espacement et formes
 
 - Échelle `space-1` à `space-8`, multiples de 4px. Marge latérale mobile : `space-4`.
-- Boutons et champs : `radius-md`, padding vertical `space-3`. Cartes d'objets : `radius-lg`, padding `space-4`. Filtres et étiquettes : `radius-pill`.
+- Boutons et champs : `radius-md` (12px), hauteur minimale 44px. Cartes, bandeau et barre de filtres : `radius-lg` (18px), padding `space-4`. Étiquettes : `radius-pill`.
+- Chaque objet de la liste porte une vignette carrée de 64px en `radius-md`, fond `brand-tint` ou `accent-tint`, avec l'icône de sa catégorie.
+- Motif de la marque : la vague (deux ondulations, bleue et dorée), pour le logo, le bas du bandeau d'accueil et la fin de la jauge de progression.
 - Séparer par des filets `border` plutôt que par des ombres ; pas de dégradés.
 
 ## Accessibilité
@@ -40,10 +44,14 @@ Système de design minimal pour une application de prêt d'objets entre habitant
 
 ## Logo et icônes
 
-Aucun logo ni jeu d'icônes n'est encore fourni : afficher le nom de l'application en `title`, et utiliser un seul jeu d'icônes au trait (même épaisseur, couleur `ink` ou `brand`) lorsqu'il sera choisi.
+- Pas de logo définitif : le nom de l'application en `title` précédé de la vague (deux ondulations, `brand` et `accent`).
+- Un seul jeu d'icônes au trait (dossier `icons/`) : une icône par catégorie d'objet (les 12 catégories du catalogue) et la loupe de recherche. Chaque objet affiche l'icône de sa catégorie dans sa vignette ; tableau des fonds et règles d'usage dans `icons/README.md`.
+- Ne pas mélanger avec un autre jeu d'icônes, ni utiliser d'emoji.
 
 ## Utilisation dans le code
 
 - Charger `tokens.css` une fois au plus haut niveau de l'application ; il déclare les polices (`fonts/`) et toutes les variables CSS (`var(--brand)`, `var(--space-4)`, `var(--radius-lg)`, `var(--font-display)`…).
 - Ne jamais écrire une couleur, une taille ou un rayon en dur : utiliser le token correspondant. Les classes `.display`, `.title`, `.subtitle`, `.body`, `.label`, `.small`, `.caption` appliquent les styles de texte.
-- `tokens.json` contient les mêmes valeurs avec leur note d'usage, pour un outil ou une configuration (Tailwind, thème d'un framework…).
+- Ne pas charger de framework CSS qui redéfinit les boutons, champs ou arrondis (type Pico) sans les surcharger par les tokens.
+- `tokens.json` contient les mêmes valeurs avec leur note d'usage.
+- `icons/` contient les icônes SVG des 12 catégories et la loupe ; les utiliser via `<img>` ou en import d'asset, avec les fonds de vignette indiqués dans `icons/README.md`.

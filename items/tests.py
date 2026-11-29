@@ -9,7 +9,7 @@ from contacts.models import ContactRequest
 from contacts.services import refuse, send_request
 
 from .milestones import MilestoneProgress, milestone_progress
-from .models import Item
+from .models import Category, Item
 from .search import normalize
 
 
@@ -304,3 +304,82 @@ class DesignSystemTests(TestCase):
         from django.template.loader import render_to_string
 
         self.assert_design_system(render_to_string("500.html"))
+
+
+class CategoryIconTests(TestCase):
+    """Each original category has its own icon; any other category falls back to "Autre"."""
+
+    def test_each_original_category_has_its_own_icon(self):
+        from .templatetags.category_icons import CATEGORY_ICONS, category_icon
+
+        names = list(Category.objects.order_by("position").values_list("name", flat=True))
+        self.assertEqual(names, list(CATEGORY_ICONS))  # the 12 categories created by migration 0002
+        filenames = [filename for filename, _ in CATEGORY_ICONS.values()]
+        self.assertEqual(len(set(filenames)), 12)
+        for name in names:
+            icon = category_icon(Category.objects.get(name=name))
+            self.assertTrue(icon["src"].endswith(CATEGORY_ICONS[name][0]))
+            self.assertIn(icon["tint"], {"thumb-brand", "thumb-accent"})
+
+    def test_icon_files_exist(self):
+        from django.contrib.staticfiles import finders
+
+        from .templatetags.category_icons import CATEGORY_ICONS, ICON_DIR
+
+        for filename, _ in CATEGORY_ICONS.values():
+            self.assertIsNotNone(finders.find(ICON_DIR + filename), filename)
+
+    def test_unknown_category_falls_back_to_autre(self):
+        from .templatetags.category_icons import category_icon
+
+        icon = category_icon(make_category("Musique"))
+        self.assertTrue(icon["src"].endswith("autre.svg"))
+        self.assertEqual(icon["tint"], "thumb-accent")
+
+
+class CategoryThumbnailTests(TestCase):
+    def test_catalog_entry_shows_category_icon_and_name(self):
+        make_item(name="Sécateur", category=Category.objects.get(name="Jardinage"))
+        response = self.client.get(reverse("items:catalog"))
+        self.assertContains(response, 'class="thumb thumb-brand"')
+        self.assertContains(response, 'jardinage.svg" alt=""')
+        self.assertContains(response, "Jardinage ·")  # the category name stays written as text
+
+    def test_category_without_dedicated_icon_shows_autre(self):
+        make_item(category=make_category("Musique"))
+        response = self.client.get(reverse("items:catalog"))
+        self.assertContains(response, 'autre.svg" alt=""')
+        self.assertContains(response, "Musique ·")
+
+    def test_my_items_show_thumbnails(self):
+        owner = make_user()
+        make_item(owner=owner, name="Sécateur", category=Category.objects.get(name="Jardinage"))
+        make_item(owner=owner, name="Perceuse", category=Category.objects.get(name="Bricolage"))
+        self.client.force_login(owner)
+        response = self.client.get(reverse("items:mine"))
+        self.assertContains(response, 'class="thumb ', count=2)
+        self.assertContains(response, 'jardinage.svg" alt=""')
+        self.assertContains(response, 'bricolage.svg" alt=""')
+
+
+class HeaderLogoTests(TestCase):
+    """The header link shows the wave (hidden from screen readers) followed by the app name."""
+
+    def assert_logo(self, html):
+        link = html.split('class="brand title">')[1].split("</a>")[0]
+        self.assertIn('class="wave wave-logo"', link)
+        self.assertIn('aria-hidden="true"', link)
+        self.assertTrue(link.endswith("Kerentheque"))
+
+    def test_logo_on_regular_page(self):
+        self.assert_logo(self.client.get(reverse("items:catalog")).content.decode())
+
+    def test_logo_on_404_page(self):
+        response = self.client.get("/objets/999/")
+        self.assertEqual(response.status_code, 404)
+        self.assert_logo(response.content.decode())
+
+    def test_logo_on_500_page(self):
+        from django.template.loader import render_to_string
+
+        self.assert_logo(render_to_string("500.html"))

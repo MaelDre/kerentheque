@@ -7,8 +7,11 @@
 </hgroup>
 
 <aside class="project-banner">
-  <p>Kerentheque est un projet local de prêt entre voisins.</p>
-  <a href="{% url 'project' %}" role="button" class="secondary">Découvrir le projet</a>
+  <div class="project-banner-content">
+    <p>Kerentheque est un projet local de prêt entre voisins.</p>
+    <a href="{% url 'project' %}" role="button" class="call">Découvrir le projet</a>
+  </div>
+  {% include "includes/wave.html" with variant="band" %}
 </aside>
 
 {% include "items/home_stats.html" %}

@@ -22,7 +22,10 @@
           Il manque <strong>{{ milestone.missing|floatformat:"g" }} objets</strong> pour y arriver. Plus on est nombreux à prêter, plus il y a de choses à emprunter près de chez vous.
         {% endif %}
       </p>
-      <progress max="100" value="{{ milestone.percent }}" aria-label="{{ milestone.percent }} % du prochain palier"></progress>
+      <div class="milestone-gauge">
+        <progress max="100" value="{{ milestone.percent }}" aria-label="{{ milestone.percent }} % du prochain palier"></progress>
+        {% include "includes/wave.html" with variant="marker" %}
+      </div>
       <p class="milestone-ends small meta" aria-hidden="true"><span>0</span><span>{{ milestone.target|floatformat:"g" }}</span></p>
     {% else %}
       <p>Vous avez un objet qui dort au placard ? Prêtez-le à vos voisins.</p>

@@ -1,0 +1,8 @@
+{% comment %}
+Brand motif: the wave (design system). Purely decorative, hidden from assistive technologies.
+Colours come from CSS classes (site.css), never hard-coded.
+Usage: {% include "includes/wave.html" with variant="logo" %}
+  - logo:   two ripples (brand, accent), before the app name in the header
+  - band:   one accent ripple across the bottom of the home banner (fixed wavelength, cropped to width)
+  - marker: one small accent ripple at the target end of the milestone gauge
+{% endcomment %}{% if variant == "band" %}<svg class="wave wave-band" viewBox="0 0 1600 24" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false"><path class="wave-accent" d="M0 12 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0"/></svg>{% elif variant == "marker" %}<svg class="wave wave-marker" viewBox="0 0 40 24" aria-hidden="true" focusable="false"><path class="wave-accent" d="M2 12 q6 -6 12 0 t12 0 t12 0"/></svg>{% else %}<svg class="wave wave-logo" viewBox="0 0 40 24" aria-hidden="true" focusable="false"><path class="wave-brand" d="M2 8 q6 -6 12 0 t12 0 t12 0"/><path class="wave-accent" d="M2 17 q6 -6 12 0 t12 0 t12 0"/></svg>{% endif %}
