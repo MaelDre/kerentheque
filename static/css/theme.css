@@ -1,5 +1,5 @@
 /*
- * Bridge between the design system (design-system/tokens.css) and Pico CSS.
+ * Bridge between the design system (docs/design/design-system/tokens.css) and Pico CSS.
  * Loaded after Pico: maps design tokens onto --pico-* variables and overrides
  * the few Pico behaviours the design system contradicts (shadows, focus,
  * touch targets). Kerentheque-specific components live in site.css.

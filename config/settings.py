@@ -119,8 +119,12 @@ USE_TZ = True
 
 # Fichiers statiques
 STATIC_URL = "static/"
-# The design system is served as-is under static/design-system/ (single source of truth).
-STATICFILES_DIRS = [BASE_DIR / "static", ("design-system", BASE_DIR / "design-system")]
+# The design system lives in docs/design/design-system/ and is served as-is under
+# static/design-system/ (single source of truth).
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+    ("design-system", BASE_DIR / "docs" / "design" / "design-system"),
+]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
