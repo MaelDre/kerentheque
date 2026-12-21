@@ -122,3 +122,10 @@ Les messages d'état affichés en bandeau (confirmation, erreur, avertissement) 
 #### Scenario: Erreur de formulaire
 - **WHEN** un formulaire est renvoyé avec une erreur
 - **THEN** le bandeau d'erreur est entouré d'un filet de couleur « danger » de même épaisseur sur les quatre côtés
+
+### Requirement: Animations décoratives facultatives
+Les animations purement décoratives, comme le soulèvement d'une carte ou la rotation d'une vignette au survol, MUST être désactivées lorsque l'utilisateur a demandé à réduire les animations dans son système. Les informations et les actions MUST rester accessibles sans aucune animation.
+
+#### Scenario: Animations réduites
+- **WHEN** un visiteur dont le système demande de réduire les animations survole une carte d'objet
+- **THEN** la carte ne bouge pas, et seul son filet change de couleur
