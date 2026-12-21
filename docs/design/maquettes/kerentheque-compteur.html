@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kerentheque – Compteur d'objets & prochain palier (prototype)</title>
+<style>
+  /* ====== Composant : à copier dans votre CSS ====== */
+  :root {
+    --kt-accent: #2f7d5b;       /* à remplacer par la couleur principale de Kerentheque */
+    --kt-accent-soft: #e3f2ea;
+    --kt-ink: #1d2b25;
+    --kt-muted: #5f6f67;
+    --kt-track: #e6ebe8;
+    --kt-gold: #f2b134;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--kt-ink); background: #f7f9f8; padding: 24px 16px; }
+
+  .kt-stats { max-width: 720px; margin: 0 auto; display: grid; gap: 16px; }
+
+  /* --- 1. Compteur --- */
+  .kt-counter { display: flex; align-items: center; gap: 16px; background: #fff; border-radius: 16px; padding: 20px 24px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .kt-counter__icon { font-size: 36px; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: var(--kt-accent-soft); flex: none; }
+  .kt-counter__number { font-size: clamp(2.2rem, 7vw, 3.2rem); font-weight: 800; line-height: 1; color: var(--kt-accent); font-variant-numeric: tabular-nums; }
+  .kt-counter__label { margin-top: 4px; color: var(--kt-muted); font-size: .95rem; }
+
+  /* --- 2. Bloc objectif / palier --- */
+  .kt-goal { background: #fff; border-radius: 16px; padding: 20px 24px 24px; box-shadow: 0 1px 3px rgba(0,0,0,.08); border: 2px solid var(--kt-accent-soft); }
+  .kt-goal__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .kt-goal__title { margin: 0; font-size: 1.1rem; }
+  .kt-goal__pct { font-weight: 800; font-size: 1.4rem; color: var(--kt-accent); font-variant-numeric: tabular-nums; }
+  .kt-goal__sub { margin: 6px 0 14px; color: var(--kt-muted); }
+  .kt-goal__sub strong { color: var(--kt-ink); }
+
+  .kt-bar { position: relative; height: 18px; background: var(--kt-track); border-radius: 999px; overflow: hidden; }
+  .kt-bar__fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--kt-accent), #54b88a); transition: width 1.2s cubic-bezier(.2,.8,.2,1); position: relative; }
+  .kt-bar__fill::after { /* léger reflet animé */
+    content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+    transform: translateX(-100%); animation: kt-shine 2.6s ease-in-out 1.4s infinite;
+  }
+  @keyframes kt-shine { to { transform: translateX(100%); } }
+
+  .kt-bar__ends { display: flex; justify-content: space-between; font-size: .8rem; color: var(--kt-muted); margin-top: 6px; }
+
+  .kt-cta { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 12px 20px; border-radius: 12px; background: var(--kt-accent); color: #fff; font-weight: 700; text-decoration: none; border: 0; cursor: pointer; font-size: 1rem; }
+  .kt-cta:hover { filter: brightness(1.08); }
+  .kt-cta:focus-visible { outline: 3px solid var(--kt-gold); outline-offset: 2px; }
+
+  /* Message d'urgence quand on approche (>= 80 %) */
+  .kt-goal.is-close { border-color: var(--kt-gold); }
+  .kt-goal.is-close .kt-goal__pct { color: #b87400; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kt-bar__fill { transition: none; }
+    .kt-bar__fill::after { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ====== Composant : à copier dans votre page d'accueil ====== -->
+<section class="kt-stats" aria-label="Catalogue de la Kerentheque">
+
+  <div class="kt-counter">
+    <div class="kt-counter__icon" aria-hidden="true">📦</div>
+    <div>
+      <div class="kt-counter__number" id="kt-count" aria-live="polite">0</div>
+      <div class="kt-counter__label" id="kt-count-label">objets disponibles dans le quartier</div>
+    </div>
+  </div>
+
+  <div class="kt-goal" id="kt-goal">
+    <div class="kt-goal__head">
+      <h2 class="kt-goal__title" id="kt-goal-title">Prochain palier : 100 objets</h2>
+      <span class="kt-goal__pct" id="kt-pct">0 %</span>
+    </div>
+    <p class="kt-goal__sub" id="kt-goal-sub"></p>
+
+    <div class="kt-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="kt-bar">
+      <div class="kt-bar__fill" id="kt-fill"></div>
+    </div>
+    <div class="kt-bar__ends"><span id="kt-prev">0</span><span id="kt-next">100</span></div>
+
+    <a class="kt-cta" href="/objets/nouveau" id="kt-cta">➕ Ajouter un objet</a>
+  </div>
+
+</section>
+
+<script>
+(function () {
+  // Paliers : 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, puis tous les 5000.
+  var MILESTONES = [25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
+
+  function nextMilestone(n) {
+    for (var i = 0; i < MILESTONES.length; i++) if (n < MILESTONES[i]) return MILESTONES[i];
+    return (Math.floor(n / 5000) + 1) * 5000;
+  }
+  function previousMilestone(n) {
+    var prev = 0;
+    for (var i = 0; i < MILESTONES.length; i++) if (MILESTONES[i] <= n) prev = MILESTONES[i];
+    return n >= 10000 ? Math.floor(n / 5000) * 5000 : prev;
+  }
+  var fmt = new Intl.NumberFormat('fr-FR');
+
+  function countUp(el, to) {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || to === 0) { el.textContent = fmt.format(to); return; }
+    var start = performance.now(), dur = 1200;
+    (function tick(now) {
+      var t = Math.min((now - start) / dur, 1), eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = fmt.format(Math.round(to * eased));
+      if (t < 1) requestAnimationFrame(tick);
+    })(start);
+  }
+
+  function render(count) {
+    var next = nextMilestone(count), prev = previousMilestone(count);
+    var pct = Math.min(100, Math.floor((count / next) * 100));   // % vers le prochain palier, depuis 0
+    var missing = next - count;
+
+    countUp(document.getElementById('kt-count'), count);
+    document.getElementById('kt-count-label').textContent = count > 1 ? 'objets disponibles dans le quartier' : 'objet disponible dans le quartier';
+
+    document.getElementById('kt-goal-title').textContent = 'Prochain palier : ' + fmt.format(next) + ' objets';
+    document.getElementById('kt-pct').textContent = pct + ' %';
+    document.getElementById('kt-prev').textContent = '0';
+    document.getElementById('kt-next').textContent = fmt.format(next);
+
+    var sub = document.getElementById('kt-goal-sub');
+    sub.innerHTML = missing === 1
+      ? '<strong>Plus qu’1 objet</strong> pour franchir le cap ! Le vôtre sera peut-être le déclic.'
+      : 'Il manque <strong>' + fmt.format(missing) + ' objets</strong> pour y arriver. Plus on est nombreux à prêter, plus il y a de choses à emprunter près de chez vous.';
+
+    var goal = document.getElementById('kt-goal');
+    goal.classList.toggle('is-close', pct >= 80);
+
+    var bar = document.getElementById('kt-bar');
+    bar.setAttribute('aria-valuenow', pct);
+    bar.setAttribute('aria-label', pct + ' % du prochain palier');
+    requestAnimationFrame(function () { document.getElementById('kt-fill').style.width = pct + '%'; });
+
+  }
+
+  // === Source des données ===
+  // En production : remplacer par l'appel à votre API, par exemple GET /api/stats -> { "objectCount": 87 }
+  // Ici : ?n=87 dans l'URL pour tester différents cas.
+  var demo = parseInt(new URLSearchParams(location.search).get('n'), 10);
+  if (!isNaN(demo)) { render(demo); return; }
+
+  fetch('/api/stats').then(function (r) { return r.json(); })
+    .then(function (d) { render(d.objectCount); })
+    .catch(function () { render(13); /* valeur de démo si l'API n'existe pas encore */ });
+})();
+</script>
+</body>
+</html>
