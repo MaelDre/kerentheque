@@ -40,9 +40,23 @@ Le système MUST permettre de rechercher des objets par un texte libre, comparé
 ### Requirement: Filtres par catégorie et par quartier
 Le système MUST permettre de filtrer le catalogue par catégorie et par quartier du propriétaire. Les filtres et la recherche texte MUST pouvoir être combinés, et ils sont conservés dans l'URL pour qu'une recherche puisse être partagée.
 
+La catégorie MUST se choisir par une rangée de pastilles : une pastille « Toutes », puis une pastille par catégorie active, avec son icône et sa teinte. Chaque pastille MUST être un lien qui garde la recherche texte et le quartier, et revient à la première page. La pastille de la sélection en cours MUST être signalée aux lecteurs d'écran (`aria-current`) et pas seulement par la couleur. La recherche texte et le quartier MUST garder la catégorie choisie quand on les soumet. Sur un écran étroit, la rangée MUST défiler horizontalement sans élargir la page.
+
 #### Scenario: Combinaison de filtres
 - **WHEN** un visiteur filtre sur la catégorie « Bricolage » et le quartier « Centre » avec la recherche « scie »
-- **THEN** le catalogue n'affiche que les objets remplissant les trois critères
+- **THEN** seuls les objets de bricolage du quartier Centre contenant « scie » sont affichés
+
+#### Scenario: Choix d'une catégorie par pastille
+- **WHEN** un visiteur qui a cherché « scie » clique sur la pastille « Jardinage »
+- **THEN** le catalogue affiche les objets de jardinage contenant « scie », et la pastille « Jardinage » est marquée comme sélection en cours
+
+#### Scenario: Retour à toutes les catégories
+- **WHEN** un visiteur clique sur la pastille « Toutes »
+- **THEN** le filtre de catégorie est retiré, et la recherche et le quartier sont conservés
+
+#### Scenario: Recherche après choix d'une catégorie
+- **WHEN** un visiteur a choisi la pastille « Cuisine » puis soumet une recherche texte
+- **THEN** le résultat reste limité à la catégorie « Cuisine »
 
 ### Requirement: Fiche d'un objet
 Le système MUST fournir une page de détail par objet, affichant son nom, sa catégorie, sa description et le quartier du propriétaire. Pour un membre connecté, la fiche MUST en plus afficher le pseudo du propriétaire. Pour un membre connecté qui n'est pas le propriétaire, la fiche MUST proposer l'envoi d'une demande de contact, ou indiquer le statut de sa demande existante. Pour un visiteur non connecté, elle MUST proposer de se connecter, et le pseudo du propriétaire MUST NOT apparaître nulle part dans la page.
@@ -130,3 +144,33 @@ Les paliers sont, dans l'ordre : 25, 50, 100, 200, 300, 400, 500, 700, 1000. Le 
 #### Scenario: Bouton pour un visiteur non connecté
 - **WHEN** un visiteur non connecté clique sur « Ajouter un objet » depuis l'accueil
 - **THEN** il arrive sur la page de connexion
+
+### Requirement: Vignette de catégorie
+Dans la liste du catalogue et dans la liste « Mes objets », chaque objet MUST afficher une vignette carrée contenant l'icône de sa catégorie. Chacune des 12 catégories d'origine MUST avoir sa propre icône. Une catégorie sans icône dédiée, par exemple une catégorie créée plus tard depuis l'administration, MUST afficher l'icône « Autre ». La vignette est décorative : le nom de la catégorie MUST rester écrit en texte à côté, et l'icône MUST être ignorée par les lecteurs d'écran.
+
+#### Scenario: Objet d'une catégorie connue
+- **WHEN** un visiteur ouvre le catalogue et qu'un objet de la catégorie « Jardinage » y figure
+- **THEN** l'entrée de cet objet affiche la vignette avec l'icône de jardinage, et le mot « Jardinage » est écrit à côté
+
+#### Scenario: Catégorie sans icône dédiée
+- **WHEN** un objet appartient à une catégorie ajoutée depuis l'administration, sans icône dédiée
+- **THEN** son entrée affiche la vignette avec l'icône « Autre », et le nom de sa catégorie est écrit à côté
+
+#### Scenario: Liste « Mes objets »
+- **WHEN** un membre ouvre la liste de ses objets
+- **THEN** chaque objet affiche la vignette de sa catégorie
+
+#### Scenario: Lecteur d'écran
+- **WHEN** un visiteur parcourt le catalogue avec un lecteur d'écran
+- **THEN** la vignette n'est pas annoncée, et la catégorie est lue une seule fois, à partir du texte
+
+### Requirement: Teinte de catégorie
+Chaque catégorie MUST avoir une teinte du design system, et la même teinte MUST colorer sa vignette, son étiquette dans les cartes d'objet et sa pastille de filtre. Deux catégories voisines dans l'ordre du catalogue MUST NOT avoir la même teinte. La teinte reste un repère : le nom de la catégorie MUST toujours être écrit.
+
+#### Scenario: Même couleur partout
+- **WHEN** un visiteur voit un objet de la catégorie « Cuisine » dans le catalogue
+- **THEN** la vignette, l'étiquette « Cuisine » de la carte et la pastille « Cuisine » ont la même teinte
+
+#### Scenario: Catégorie sans teinte dédiée
+- **WHEN** un objet appartient à une catégorie ajoutée depuis l'administration
+- **THEN** il prend l'icône et la teinte de la catégorie « Autre », et son nom est écrit dans l'étiquette
