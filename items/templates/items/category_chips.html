@@ -1,0 +1,14 @@
+{% load category_icons %}{# Category filter: one chip per active category, links keep the search and the neighbourhood. #}
+<nav class="chips" aria-label="Filtrer par catégorie">
+  <ul>
+    {% for chip in category_chips %}
+      <li>
+        {% if chip.category %}{% with icon=chip.category|category_icon %}
+          <a href="{{ chip.url }}" class="chip {{ icon.tint }}"{% if chip.current %} aria-current="page"{% endif %}><img src="{{ icon.src }}" alt="" width="20" height="20">{{ chip.category }}</a>
+        {% endwith %}{% else %}
+          <a href="{{ chip.url }}" class="chip chip-all"{% if chip.current %} aria-current="page"{% endif %}>Toutes</a>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</nav>

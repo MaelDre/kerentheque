@@ -1,0 +1,1 @@
+{% load category_icons %}{% with icon=item.category|category_icon %}<span class="tag {{ icon.tint }}">{{ item.category }}</span>{% endwith %}

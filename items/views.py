@@ -15,9 +15,31 @@ from .search import normalize
 from .services import delete_item
 
 
+def category_chips(request, current):
+    """Chips of the category filter: "Toutes" then each active category.
+
+    Each link keeps the search text and the neighbourhood, and goes back to the first page.
+    """
+    params = request.GET.copy()
+    params.pop("page", None)
+    params.pop("category", None)
+
+    def url(category):
+        query = params.copy()
+        if category is not None:
+            query["category"] = category.pk
+        return "?" + query.urlencode() if query else request.path
+
+    chips = [{"category": None, "url": url(None), "current": current is None}]
+    for category in CatalogFilterForm.base_fields["category"].queryset.all():
+        chips.append({"category": category, "url": url(category), "current": category == current})
+    return chips
+
+
 def catalog(request):
     items = Item.objects.available().select_related("owner__neighborhood", "category")
     form = CatalogFilterForm(request.GET or None)
+    category = None
     if form.is_valid():
         if query := normalize(form.cleaned_data["q"]).strip():
             for word in query.split():
@@ -42,6 +64,7 @@ def catalog(request):
             "filter_query": params.urlencode(),
             "item_count": item_count,
             "milestone": milestone_progress(item_count),
+            "category_chips": category_chips(request, category),
         },
     )
 

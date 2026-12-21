@@ -319,7 +319,7 @@ class CategoryIconTests(TestCase):
         for name in names:
             icon = category_icon(Category.objects.get(name=name))
             self.assertTrue(icon["src"].endswith(CATEGORY_ICONS[name][0]))
-            self.assertIn(icon["tint"], {"thumb-brand", "thumb-accent"})
+            self.assertIn(icon["tint"], {"tint-brand", "tint-accent", "tint-coral", "tint-lagoon"})
 
     def test_icon_files_exist(self):
         from django.contrib.staticfiles import finders
@@ -334,22 +334,31 @@ class CategoryIconTests(TestCase):
 
         icon = category_icon(make_category("Musique"))
         self.assertTrue(icon["src"].endswith("autre.svg"))
-        self.assertEqual(icon["tint"], "thumb-accent")
+        self.assertEqual(icon["tint"], "tint-lagoon")
+
+    def test_neighbouring_categories_have_different_tints(self):
+        from .templatetags.category_icons import CATEGORY_ICONS
+
+        tints = [tint for _, tint in CATEGORY_ICONS.values()]
+        for previous, current in zip(tints, tints[1:]):
+            self.assertNotEqual(previous, current)
+        self.assertEqual(len(set(tints)), 4)
 
 
 class CategoryThumbnailTests(TestCase):
     def test_catalog_entry_shows_category_icon_and_name(self):
         make_item(name="Sécateur", category=Category.objects.get(name="Jardinage"))
         response = self.client.get(reverse("items:catalog"))
-        self.assertContains(response, 'class="thumb thumb-brand"')
+        self.assertContains(response, 'class="thumb tint-lagoon"')
         self.assertContains(response, 'jardinage.svg" alt=""')
-        self.assertContains(response, "Jardinage ·")  # the category name stays written as text
+        # The category name stays written as text, on the same tint as the thumbnail.
+        self.assertContains(response, '<span class="tag tint-lagoon">Jardinage</span>')
 
     def test_category_without_dedicated_icon_shows_autre(self):
         make_item(category=make_category("Musique"))
         response = self.client.get(reverse("items:catalog"))
         self.assertContains(response, 'autre.svg" alt=""')
-        self.assertContains(response, "Musique ·")
+        self.assertContains(response, '<span class="tag tint-lagoon">Musique</span>')
 
     def test_my_items_show_thumbnails(self):
         owner = make_user()
@@ -360,6 +369,50 @@ class CategoryThumbnailTests(TestCase):
         self.assertContains(response, 'class="thumb ', count=2)
         self.assertContains(response, 'jardinage.svg" alt=""')
         self.assertContains(response, 'bricolage.svg" alt=""')
+
+
+class CategoryChipsTests(TestCase):
+    """The category filter is a row of chips: "Toutes", then each active category."""
+
+    def setUp(self):
+        self.jardinage = Category.objects.get(name="Jardinage")
+
+    def chips(self, **params):
+        html = self.client.get(reverse("items:catalog"), params).content.decode()
+        return html.split('<nav class="chips"')[1].split("</nav>")[0]
+
+    def test_one_chip_per_active_category(self):
+        make_category("Archivée", is_active=False)
+        chips = self.chips()
+        self.assertEqual(chips.count('class="chip '), Category.objects.filter(is_active=True).count() + 1)
+        self.assertNotIn("Archivée", chips)
+        self.assertIn('class="chip tint-lagoon"', chips)
+        self.assertIn('jardinage.svg" alt=""', chips)
+
+    def test_all_chip_is_current_without_category(self):
+        chips = self.chips()
+        self.assertIn('href="/" class="chip chip-all" aria-current="page">Toutes', chips)
+        self.assertEqual(chips.count("aria-current"), 1)
+
+    def test_selected_category_chip_is_current(self):
+        chips = self.chips(category=self.jardinage.pk)
+        self.assertIn(f'href="?category={self.jardinage.pk}" class="chip tint-lagoon" aria-current="page"', chips)
+        self.assertEqual(chips.count("aria-current"), 1)
+
+    def test_chips_keep_search_and_neighbourhood_but_not_page(self):
+        centre = make_neighborhood("Centre")
+        chips = self.chips(q="scie", neighborhood=centre.pk, category=self.jardinage.pk, page=2)
+        self.assertIn(f'href="?q=scie&amp;neighborhood={centre.pk}&amp;category={self.jardinage.pk}"', chips)
+        self.assertIn(f'href="?q=scie&amp;neighborhood={centre.pk}" class="chip chip-all"', chips)
+        self.assertNotIn("page=", chips)
+
+    def test_search_form_keeps_selected_category(self):
+        response = self.client.get(reverse("items:catalog"), {"category": self.jardinage.pk})
+        self.assertContains(response, f'<input type="hidden" name="category" value="{self.jardinage.pk}"', html=False)
+        self.assertNotContains(response, '<select name="category"')
+
+    def test_search_form_without_category_has_no_hidden_field(self):
+        self.assertNotContains(self.client.get(reverse("items:catalog")), 'name="category"')
 
 
 class HeaderLogoTests(TestCase):
