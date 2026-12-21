@@ -1,4 +1,4 @@
-"""Category thumbnail: maps an item category to its design-system icon and background.
+"""Category look: maps an item category to its design-system icon and tint.
 
 The table mirrors design-system/icons/README.md and is keyed by the category *name*:
 renaming a category in the admin (or adding a new one) makes it fall back to the
@@ -12,22 +12,26 @@ from django.templatetags.static import static
 register = template.Library()
 
 ICON_DIR = "design-system/icons/"
-BRAND_TINT = "thumb-brand"
-ACCENT_TINT = "thumb-accent"
+# Category tint (design-system/DESIGN.md): CSS class shared by the thumbnail, the category
+# tag of the card and the category filter chip.
+BRAND_TINT = "tint-brand"
+ACCENT_TINT = "tint-accent"
+CORAL_TINT = "tint-coral"
+LAGOON_TINT = "tint-lagoon"
 
 CATEGORY_ICONS = {
     "Bricolage": ("bricolage.svg", ACCENT_TINT),
-    "Jardinage": ("jardinage.svg", BRAND_TINT),
-    "Cuisine": ("cuisine.svg", ACCENT_TINT),
+    "Jardinage": ("jardinage.svg", LAGOON_TINT),
+    "Cuisine": ("cuisine.svg", CORAL_TINT),
     "Maison": ("maison.svg", BRAND_TINT),
-    "Sport et loisirs": ("sport-loisirs.svg", BRAND_TINT),
+    "Sport et loisirs": ("sport-loisirs.svg", LAGOON_TINT),
     "Camping et plein air": ("camping-plein-air.svg", ACCENT_TINT),
-    "Enfants": ("enfants.svg", ACCENT_TINT),
+    "Enfants": ("enfants.svg", CORAL_TINT),
     "Jeux": ("jeux.svg", BRAND_TINT),
-    "Livres et films": ("livres-films.svg", BRAND_TINT),
+    "Livres et films": ("livres-films.svg", ACCENT_TINT),
     "Électronique": ("electronique.svg", BRAND_TINT),
-    "Fête et réception": ("fete-reception.svg", ACCENT_TINT),
-    "Autre": ("autre.svg", ACCENT_TINT),
+    "Fête et réception": ("fete-reception.svg", CORAL_TINT),
+    "Autre": ("autre.svg", LAGOON_TINT),
 }
 FALLBACK = CATEGORY_ICONS["Autre"]
 

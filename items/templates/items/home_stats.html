@@ -1,12 +1,12 @@
-{# Compteur d'objets et prochain palier, affichés sur l'accueil du catalogue. #}
+{# Bloc « soleil » de l'accueil : compteur d'objets, prochain palier et bouton d'ajout, dans une seule zone accent-tint. #}
 {# Accords écrits à la main : le filtre pluralize mettrait « 0 objets », alors qu'en français 0 est singulier. #}
 <section class="home-stats" aria-label="Objets de la Kerentheque">
-  <article class="item-counter">
+  <div class="item-counter">
     <p class="item-counter-number">{{ item_count|floatformat:"g" }}</p>
     <p class="item-counter-label">{% if item_count > 1 %}objets disponibles{% else %}objet disponible{% endif %} à emprunter</p>
-  </article>
+  </div>
 
-  <article class="milestone">
+  <div class="milestone">
     {% if milestone %}
       <div class="milestone-head">
         <h2 class="milestone-title">Prochain palier : {{ milestone.target|floatformat:"g" }} objets</h2>
@@ -30,10 +30,11 @@
     {% else %}
       <p>Vous avez un objet qui dort au placard ? Prêtez-le à vos voisins.</p>
     {% endif %}
-    {% if user.is_authenticated %}
-      <a href="{% url 'items:create' %}" role="button">Ajouter un objet</a>
-    {% else %}
-      <a href="{% url 'accounts:login' %}" role="button">Ajouter un objet</a>
-    {% endif %}
-  </article>
+  </div>
+
+  {% if user.is_authenticated %}
+    <a href="{% url 'items:create' %}" role="button">Ajouter un objet</a>
+  {% else %}
+    <a href="{% url 'accounts:login' %}" role="button">Ajouter un objet</a>
+  {% endif %}
 </section>

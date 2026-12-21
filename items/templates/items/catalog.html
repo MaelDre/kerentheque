@@ -3,6 +3,7 @@
 {% block content %}
 <hgroup>
   <h1>Objets à emprunter</h1>
+  {% include "includes/wave.html" with variant="underline" %}
   <p>Empruntez et prêtez des objets à Lorient Kerentrech et aux alentours.</p>
 </hgroup>
 
@@ -16,15 +17,15 @@
 
 {% include "items/home_stats.html" %}
 
+{% include "items/category_chips.html" %}
+
 <form method="get" class="filters" role="search">
   <div>
     <label for="{{ form.q.id_for_label }}">{{ form.q.label }}</label>
     {{ form.q }}
   </div>
-  <div>
-    <label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
-    {{ form.category }}
-  </div>
+  {# The category is chosen with the chips above; keep it when the form is submitted. #}
+  {% if form.category.value %}{{ form.category.as_hidden }}{% endif %}
   <div>
     <label for="{{ form.neighborhood.id_for_label }}">{{ form.neighborhood.label }}</label>
     {{ form.neighborhood }}
@@ -33,7 +34,7 @@
 </form>
 
 {% if page.object_list %}
-  <ul class="item-list">
+  <ul class="item-list item-grid">
     {% for item in page.object_list %}
       <li>{% include "items/item_card.html" %}</li>
     {% endfor %}

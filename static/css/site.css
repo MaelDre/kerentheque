@@ -16,10 +16,11 @@ body > header nav [role="button"] { margin-top: 0; }
 .wave path { stroke-width: 3; }
 .wave-brand { stroke: var(--brand); }
 .wave-accent { stroke: var(--accent); }
+.wave-coral { stroke: var(--coral); }
 .wave-logo { flex: none; width: 40px; height: 24px; }
 .wave-marker { flex: none; width: var(--space-8); height: 20px; }
-.wave-band { width: 100%; height: 16px; }
-.wave-band path { stroke-width: 4; }  /* scaled down with the height, ~3px on screen */
+.wave-band { width: 100%; height: 24px; }
+.wave-underline { width: 120px; height: 14px; margin-bottom: var(--space-2); }
 
 /* Messages flash : le texte porte le sens, la couleur le renforce.
    Le filet uniforme et les coins viennent du style des cartes (article) ; seule sa couleur change. */
@@ -40,8 +41,11 @@ body > header nav [role="button"] { margin-top: 0; }
 }
 
 /* Catalogue */
+/* Titre de l'accueil, souligné par la vague corail. */
+hgroup:has(.wave-underline) h1 { margin-bottom: var(--space-1); }
+
 /* Bandeau de présentation du projet : la seule zone brand pleine de l'accueil,
-   texte on-brand (5,9:1) et vague accent en bas. */
+   texte on-brand (5,9:1) et deux vagues en bas (accent puis coral). */
 .project-banner {
   margin-bottom: var(--space-4);
   background: var(--brand);
@@ -55,7 +59,7 @@ body > header nav [role="button"] { margin-top: 0; }
 }
 .project-banner p { margin: 0; color: var(--on-brand); }
 .project-banner [role="button"] { width: auto; margin: 0; }
-.project-banner .wave-band { margin-bottom: var(--space-2); }
+.project-banner .wave-band { margin-bottom: var(--space-3); }
 
 /* Bouton d'appel : uniquement sur une zone brand. Fond accent, texte ink (8,8:1). */
 [role="button"].call,
@@ -69,54 +73,101 @@ body > header nav [role="button"] { margin-top: 0; }
   --pico-border-color: color-mix(in srgb, var(--accent) 85%, black);
 }
 
-/* Accueil : compteur d'objets et prochain palier. Cartes = article (filet border, radius-lg). */
-.home-stats { display: grid; gap: var(--space-4); margin-bottom: var(--space-4); }
-.home-stats article { margin: 0; padding: var(--space-4); }
+/* Accueil : bloc « soleil » en accent-tint, sans bordure. Compteur et bouton d'ajout sur une
+   ligne, palier dessous. Texte ink (12,4:1) et ink-muted (5,2:1), chiffres brand (4,8:1). */
+.home-stats {
+  display: grid; gap: var(--space-4) var(--space-6);
+  grid-template-columns: 1fr; grid-template-areas: "counter" "milestone" "add";
+  align-items: center;
+  margin-bottom: var(--space-6); padding: var(--space-4);
+  background: var(--accent-tint);
+  border-radius: var(--radius-lg);
+}
 .home-stats p { margin: 0; }
+.home-stats .meta { color: var(--ink-muted); }
+.item-counter { grid-area: counter; }
+.milestone { grid-area: milestone; }
+.home-stats > [role="button"] { grid-area: add; margin: 0; }
+@media (min-width: 768px) {
+  .home-stats {
+    grid-template-columns: 1fr auto; grid-template-areas: "counter add" "milestone milestone";
+    padding: var(--space-6);
+  }
+  .home-stats > [role="button"] { width: auto; }
+}
 
-/* Compteur : chiffre et libellé sur une même ligne pour limiter la hauteur sur mobile. */
+/* Compteur : gros chiffre et libellé sur une même ligne. */
 .item-counter { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
 .item-counter-number {
-  /* Mirrors the .display text style of tokens.css. */
-  font-family: var(--font-display); font-size: 32px; line-height: 38px; font-weight: 700;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display); font-size: 56px; line-height: 1; font-weight: 800;
+  letter-spacing: -0.03em;
   color: var(--brand);
 }
-.item-counter-label { color: var(--ink-muted); }
+.item-counter-label {
+  /* Mirrors the .title text style of tokens.css. */
+  font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 600;
+  letter-spacing: -0.01em;
+}
 
 .milestone-head {
   display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
   gap: var(--space-2) var(--space-4);
   margin-bottom: var(--space-2);
 }
-.milestone-title { margin: 0; }
+.milestone-title { margin: 0; font-size: 18px; line-height: 26px; }
 .milestone-percent { display: flex; align-items: center; gap: var(--space-2); }
 .milestone-percent strong { color: var(--brand); }
-/* Pastille : accent seulement en fond, avec texte ink (règle du design system). */
+/* Pastille : coral en fond seulement, texte ink (4,5:1). */
 .milestone-badge {
   display: inline-block;
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
-  background: var(--accent);
+  background: var(--coral);
   color: var(--ink);
   white-space: nowrap;
 }
-/* Jauge : remplissage brand sur brand-tint, terminée côté cible par la vague (marker). */
+/* Jauge épaisse : remplissage brand sur surface-raised, cerclée de brand, terminée par une vague coral. */
 .milestone-gauge {
   display: flex; align-items: center; gap: var(--space-2);
   margin: var(--space-4) 0 var(--space-1);
 }
 .milestone progress {
-  --pico-progress-background-color: var(--brand-tint);
+  --pico-progress-background-color: var(--surface-raised);
   --pico-progress-color: var(--brand);
-  margin: 0;
+  height: 16px; margin: 0;
+  border: 2px solid var(--brand);
+  border-radius: var(--radius-pill);
 }
+.milestone .wave-marker path { stroke: var(--coral); }
 /* Les repères 0 / N s'alignent sur la barre, pas sur la vague (largeur du marker + écart). */
 .milestone-ends {
   display: flex; justify-content: space-between;
   padding-inline-end: calc(var(--space-8) + var(--space-2));
 }
-.milestone [role="button"] { width: auto; margin: var(--space-4) 0 0; }
+
+/* Filtre par catégorie : pastilles teintées, défilement horizontal si elles débordent. */
+.chips { display: block; margin-bottom: var(--space-3); }
+.chips ul {
+  display: flex; gap: var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-2);
+  overflow-x: auto; scrollbar-width: thin;
+}
+.chips li { flex: none; margin: 0; padding: 0; list-style: none; }
+/* .chips is a <nav>: cancel Pico's negative margins and padding on nav lists and links. */
+.chips ul, .chips .chip { margin: 0; }
+.chip {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-height: 44px; padding: var(--space-1) var(--space-4) var(--space-1) var(--space-2);
+  border: 2px solid transparent; border-radius: var(--radius-pill);
+  color: var(--ink); font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.chip img {
+  width: 32px; height: 32px; padding: 6px;
+  background: var(--surface-raised); border-radius: var(--radius-pill);
+}
+.chip-all { padding-inline-start: var(--space-4); background: var(--surface-raised); border-color: var(--border-strong); }
+.chip:hover { border-color: var(--brand); color: var(--ink); }
+.chip[aria-current] { background: var(--ink); border-color: var(--ink); color: var(--surface-raised); }
 .filters {
   display: grid; gap: var(--space-3) var(--space-4); grid-template-columns: 1fr;
   padding: var(--space-4);
@@ -124,33 +175,71 @@ body > header nav [role="button"] { margin-top: 0; }
   background: var(--surface-sunken);
   border-radius: var(--radius-lg);
 }
+/* Pico rounds the search field and the select as pills; align them on the other fields (radius-md). */
+.filters :is(input[type="search"], select) { --pico-border-radius: var(--radius-md); border-radius: var(--radius-md); }
 /* role="search" makes Pico drop the fields' bottom margin but not the submit
    button's, which lifted it ~1rem above the fields' baseline. */
 .filters button { margin-bottom: 0; }
 @media (min-width: 768px) {
-  .filters { grid-template-columns: 2fr 1fr 1fr auto; align-items: end; }
+  .filters { grid-template-columns: 2fr 1fr auto; align-items: end; }
 }
 .item-list { list-style: none; padding: 0; }
 .item-list li { list-style: none; }
+/* Catalogue en grille de deux colonnes à partir de 768px. */
+.item-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-4); }
+.item-grid li { margin: 0; }
+.item-grid .item-card { height: 100%; margin: 0; }
+@media (min-width: 768px) { .item-grid { grid-template-columns: 1fr 1fr; } }
+
 /* Item card: category thumbnail on the left, text on the right. */
 .item-card {
+  position: relative;
   display: flex; align-items: center; gap: var(--space-4);
   margin-bottom: var(--space-4); padding: var(--space-4);
+  border: 2px solid var(--border);
 }
 .item-card-body { flex: 1; min-width: 0; }
 .item-card-body > :last-child { margin-bottom: 0; }
 .item-card header, .item-card footer { margin-bottom: 0; }
+.item-card h3 {
+  /* Mirrors the .title text style of tokens.css, a little smaller for the card. */
+  font-family: var(--font-display); font-size: 19px; line-height: 24px; font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+.item-card h3 a { color: var(--ink); text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+/* The whole card is clickable (catalogue only: "Mes objets" cards hold other links). */
+.item-card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.item-card:has(.item-card-link) { transition: transform 0.15s ease, border-color 0.15s ease; }
+.item-card:has(.item-card-link):hover { transform: translateY(-3px); border-color: var(--brand); }
+.item-card:has(.item-card-link):hover h3 a { text-decoration-color: var(--brand); }
+.item-card .thumb { transition: transform 0.2s ease; }
+.item-card:has(.item-card-link):hover .thumb { transform: rotate(-6deg) scale(1.05); }
+@media (prefers-reduced-motion: reduce) {
+  .item-card, .item-card .thumb { transition: none; }
+  .item-card:has(.item-card-link):hover, .item-card:has(.item-card-link):hover .thumb { transform: none; }
+}
+.item-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 
-/* Category thumbnail: 64px square, icon at 32px, tint alternating per category (icons/README.md). */
+/* Category thumbnail: 72px square, icon at 36px, on the category tint (icons/README.md). */
 .thumb {
   flex: none; display: flex; align-items: center; justify-content: center;
-  width: 64px; height: 64px;
-  border-radius: var(--radius-md);
+  width: 72px; height: 72px;
+  border-radius: var(--radius-lg);
 }
-.thumb img { width: 32px; height: 32px; }
-.thumb-brand { background: var(--brand-tint); }
-.thumb-accent { background: var(--accent-tint); }
-.item-card h3 { margin-bottom: var(--space-1); }
+.thumb img { width: 36px; height: 36px; }
+/* Category tag: the category name on its tint, text ink (12:1 minimum). */
+.tag {
+  display: inline-block;
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--ink); font-weight: 600;
+  white-space: nowrap;
+}
+/* Category tints, shared by the thumbnail, the tag and the filter chip. */
+.tint-brand { background: var(--brand-tint); }
+.tint-accent { background: var(--accent-tint); }
+.tint-coral { background: var(--coral-tint); }
+.tint-lagoon { background: var(--lagoon-tint); }
 .meta { color: var(--ink-muted); }
 .description { white-space: pre-line; overflow-wrap: anywhere; }
 
