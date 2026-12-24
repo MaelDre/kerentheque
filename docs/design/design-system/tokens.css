@@ -1,5 +1,5 @@
 /* Kerentheque — generated from tokens.json */
-@font-face{font-family:"Outfit";src:url("fonts/Outfit-Variable.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Shantell Sans";src:url("fonts/ShantellSans-Variable-latin.woff2") format("woff2");font-weight:300 800;font-style:normal;font-display:swap}
 @font-face{font-family:"Atkinson Hyperlegible Next";src:url("fonts/AtkinsonHyperlegibleNext-Variable.ttf") format("truetype");font-weight:200 800;font-style:normal;font-display:swap}
 :root{
   --surface:#f8f5ee;
@@ -29,11 +29,13 @@
   --radius-md:12px;
   --radius-lg:18px;
   --radius-pill:999px;
-  --font-display:Outfit, "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-display:"Shantell Sans", "Segoe UI", system-ui, sans-serif;
+  /* Shantell Sans informality axis: always set together with --font-display. */
+  --font-display-variation:"INFM" 50;
   --font-sans:"Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
-.display{font-family:var(--font-display);font-size:32px;line-height:38px;font-weight:700;letter-spacing:-0.02em;}
-.title{font-family:var(--font-display);font-size:22px;line-height:28px;font-weight:600;letter-spacing:-0.01em;}
+.display{font-family:var(--font-display);font-variation-settings:var(--font-display-variation);font-size:32px;line-height:38px;font-weight:800;letter-spacing:-0.01em;}
+.title{font-family:var(--font-display);font-variation-settings:var(--font-display-variation);font-size:22px;line-height:28px;font-weight:700;letter-spacing:0;}
 .subtitle{font-family:var(--font-sans);font-size:18px;line-height:26px;font-weight:600;}
 .body{font-family:var(--font-sans);font-size:16px;line-height:24px;font-weight:400;}
 .label{font-family:var(--font-sans);font-size:14px;line-height:20px;font-weight:600;}
