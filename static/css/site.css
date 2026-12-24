@@ -212,7 +212,9 @@ hgroup:has(.wave-underline) h1 { margin-bottom: var(--space-1); }
 .item-card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .item-card:has(.item-card-link) { transition: transform 0.15s ease, border-color 0.15s ease; }
 .item-card:has(.item-card-link):hover { transform: translateY(-3px); border-color: var(--brand); }
-.item-card:has(.item-card-link):hover h3 a { text-decoration-color: var(--brand); }
+/* The card itself signals the link (hover lift, brand border, focus ring): no underline on its title.
+   "Mes objets" cards are not clickable as a whole, so their title keeps the underline. */
+.item-card-link { text-decoration: none; }
 .item-card .thumb { transition: transform 0.2s ease; }
 .item-card:has(.item-card-link):hover .thumb { transform: rotate(-6deg) scale(1.05); }
 @media (prefers-reduced-motion: reduce) {
