@@ -38,7 +38,7 @@ Système de design minimal de Kerentheque, l'application de prêt d'objets entre
 - Chaque objet de la liste porte une vignette carrée de 72px en `radius-lg`, sur la teinte de sa catégorie, avec son icône à 36px. Sous le nom de l'objet, la catégorie est une étiquette `radius-pill` sur la même teinte.
 - Motif de la marque : la vague (deux ondulations, bleue et dorée), pour le logo, le bas du bandeau d'accueil et la fin de la jauge de progression.
 - Séparer par des filets `border` plutôt que par des ombres ; pas de dégradés.
-- Cartes d'objet : filet de 2px `border`, en grille de deux colonnes à partir de 768px. Toute la carte est cliquable. Au survol, la carte monte de 3px, son filet passe en `brand` et la vignette pivote légèrement ; ces animations sont coupées si l'utilisateur a demandé à réduire les animations.
+- Cartes d'objet : filet de 2px `border`, en grille de deux colonnes à partir de 768px. Toute la carte est cliquable, et le nom de l'objet n'est donc pas souligné : la carte suffit à signaler le lien. Dans « Mes objets », où la carte n'est pas cliquable en entier (elle porte les liens Modifier et Supprimer), le nom reste souligné. Au survol, la carte monte de 3px, son filet passe en `brand` et la vignette pivote légèrement ; ces animations sont coupées si l'utilisateur a demandé à réduire les animations.
 - Filtre par catégorie : une rangée de pastilles (`radius-pill`, 44px de haut) avec l'icône de la catégorie sur sa teinte, qui défile horizontalement sur mobile. La pastille active est en `ink` avec texte `surface-raised`.
 
 ## Accessibilité
