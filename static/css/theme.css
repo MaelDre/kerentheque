@@ -91,9 +91,9 @@
 }
 
 /* Headings: values mirror the .display, .title and .subtitle styles of tokens.css. */
-h1, h2 { font-family: var(--font-display); }
-h1 { --pico-font-size: 32px; --pico-line-height: 38px; --pico-font-weight: 700; letter-spacing: -0.02em; }
-h2 { --pico-font-size: 22px; --pico-line-height: 28px; --pico-font-weight: 600; letter-spacing: -0.01em; }
+h1, h2 { font-family: var(--font-display); font-variation-settings: var(--font-display-variation); }
+h1 { --pico-font-size: 32px; --pico-line-height: 38px; --pico-font-weight: 800; letter-spacing: -0.01em; }
+h2 { --pico-font-size: 22px; --pico-line-height: 28px; --pico-font-weight: 700; letter-spacing: 0; }
 h3 { --pico-font-size: 18px; --pico-line-height: 26px; --pico-font-weight: 600; }
 
 /* Cards are separated by a thin rule, not a shadow. */

@@ -23,11 +23,13 @@ Système de design minimal de Kerentheque, l'application de prêt d'objets entre
 
 ## Typographie
 
-- Deux familles. `display` (Outfit, sans géométrique aux formes rondes et directes) pour les titres : styles `display` (700) et `title` (600), jamais en capitales. `sans` (Atkinson Hyperlegible Next, conçue pour la lisibilité des personnes malvoyantes) pour tout le reste.
+- Deux familles. `display` (Shantell Sans, une écriture manuscrite mise en caractères, chaleureuse et spontanée) pour les titres : styles `display` (800) et `title` (700), jamais en capitales. `sans` (Atkinson Hyperlegible Next, conçue pour la lisibilité des personnes malvoyantes) pour tout le reste.
+- Shantell Sans a un axe d'informalité (`INFM`, de 0 sage à 100 spontanée), fixé à 50 : assez de caractère pour l'accueil et le compteur, assez de tenue pour les écrans sérieux (erreur, suppression). Partout où l'on pose `font-family: var(--font-display)`, poser aussi `font-variation-settings: var(--font-display-variation)`, sinon le titre retombe à 0. Ne jamais mettre `wght` dans ce réglage : la graisse passe par `font-weight`.
 - Un `display` par écran, `title` pour les sections, `subtitle` pour le nom d'un objet, `body` pour le texte courant.
 - `label` pour les boutons et libellés de champs, `small` pour les métadonnées, `caption` seulement pour du secondaire.
 - Texte courant jamais sous 16px dans les champs de saisie (évite le zoom automatique sur mobile).
 - Les deux polices sont sous licence SIL Open Font License : libres pour un usage commercial ou public, à servir depuis vos propres fichiers (`fonts/`).
+- Shantell Sans est servie en sous-ensemble latin (woff2, couvre le français), tel que Google Fonts le publie : c'est l'URL du bloc `/* latin */` de la feuille CSS que renvoie Google Fonts pour `Shantell Sans`. Un caractère hors de ce sous-ensemble s'affiche dans la police de repli.
 
 ## Espacement et formes
 
