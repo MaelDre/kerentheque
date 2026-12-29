@@ -1,0 +1,31 @@
+{% comment %}
+Map of the neighbourhoods. Context: map (from items.neighborhood_map.build_map), caption.
+
+The plan is hidden from screen readers and from keyboard focus: the list below it gives the
+same numbers and links, so each link is not doubled. The zones stay clickable with a mouse or a finger.
+{% endcomment %}
+<figure class="neighborhood-map">
+  <figcaption>{{ caption }}</figcaption>
+  <svg class="neighborhood-map-plan" viewBox="{{ map.view_box }}" aria-hidden="true" focusable="false">
+    {% for zone in map.zones %}
+      {% if zone.url %}<a href="{{ zone.url }}" tabindex="-1">{% endif %}
+      <path class="zone{% if not zone.neighborhood %} zone-unmapped{% endif %}{% if zone.selected %} zone-selected{% endif %}" d="{{ zone.d }}"><title>{{ zone.title }}</title></path>
+      {% if zone.url %}</a>{% endif %}
+    {% endfor %}
+    {# Labels come after every shape, so that no neighbouring zone covers them; clicks go through them to the zone. #}
+    {% for zone in map.zones %}
+      <text class="zone-label{% if zone.selected %} zone-label-selected{% endif %}" x="{{ zone.label_x }}" y="{{ zone.label_y }}">
+        <tspan x="{{ zone.label_x }}">{{ zone.short_name }}</tspan>
+        {% if zone.count is not None %}<tspan class="zone-count" x="{{ zone.label_x }}" dy="1.3em">{{ zone.count }}</tspan>{% endif %}
+      </text>
+    {% endfor %}
+  </svg>
+  <ul class="neighborhood-map-list">
+    {% for entry in map.entries %}
+      <li>
+        {% if entry.url %}<a href="{{ entry.url }}"{% if entry.selected %} aria-current="page"{% endif %}>{{ entry.neighborhood.name }}</a>{% else %}{{ entry.neighborhood.name }}{% endif %}&nbsp;: {{ entry.count }} objet{% if entry.count > 1 %}s{% endif %}{% if entry.selected %} <strong>(sélectionné)</strong>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  <p class="neighborhood-map-sources"><small>{{ map.sources }}</small></p>
+</figure>

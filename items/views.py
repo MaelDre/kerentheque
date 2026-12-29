@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from contacts.forms import ContactRequestForm
@@ -11,6 +12,7 @@ from contacts.services import existing_request
 from .forms import CatalogFilterForm, ItemForm
 from .milestones import milestone_progress
 from .models import Item
+from .neighborhood_map import build_map, counts_for_items, counts_for_queryset
 from .search import normalize
 from .services import delete_item
 
@@ -36,10 +38,29 @@ def category_chips(request, current):
     return chips
 
 
+def neighborhood_url_builder(request, selected):
+    """URL builder for the zones of the catalogue map.
+
+    Each link keeps the search text and the category, and goes back to the first page.
+    The link of the selected neighbourhood removes the neighbourhood filter.
+    """
+    params = request.GET.copy()
+    params.pop("page", None)
+    params.pop("neighborhood", None)
+
+    def url(neighborhood):
+        query = params.copy()
+        if neighborhood != selected:
+            query["neighborhood"] = neighborhood.pk
+        return "?" + query.urlencode() if query else request.path
+
+    return url
+
+
 def catalog(request):
     items = Item.objects.available().select_related("owner__neighborhood", "category")
     form = CatalogFilterForm(request.GET or None)
-    category = None
+    category = neighborhood = None
     if form.is_valid():
         if query := normalize(form.cleaned_data["q"]).strip():
             for word in query.split():
@@ -55,6 +76,11 @@ def catalog(request):
     params.pop("page", None)
     # Total of the whole catalog, deliberately independent of the search and filters above.
     item_count = Item.objects.available().count()
+    neighborhood_map = None
+    if page.object_list:
+        neighborhood_map = build_map(
+            counts_for_items(page.object_list), neighborhood_url_builder(request, neighborhood), neighborhood
+        )
     return render(
         request,
         "items/catalog.html",
@@ -65,8 +91,19 @@ def catalog(request):
             "item_count": item_count,
             "milestone": milestone_progress(item_count),
             "category_chips": category_chips(request, category),
+            "neighborhood_map": neighborhood_map,
         },
     )
+
+
+def project(request):
+    """Page "Le projet", with the map of the available items per neighbourhood."""
+    catalog_url = reverse("items:catalog")
+    neighborhood_map = build_map(
+        counts_for_queryset(Item.objects.available()),
+        lambda neighborhood: f"{catalog_url}?neighborhood={neighborhood.pk}",
+    )
+    return render(request, "project.html", {"neighborhood_map": neighborhood_map})
 
 
 def get_available_item(pk):

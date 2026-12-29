@@ -51,6 +51,8 @@
       {% else %}<span></span>{% endif %}
     </nav>
   {% endif %}
+
+  {% include "items/neighborhood_map.html" with map=neighborhood_map caption="Répartition des objets de cette page" %}
 {% else %}
   <article>
     <p>Aucun objet ne correspond à votre recherche.</p>

@@ -282,7 +282,8 @@ class DemoDataTests(TestCase):
     def test_load_demo_data_is_idempotent(self):
         call_command("load_demo_data", stdout=mock.MagicMock())
         call_command("load_demo_data", stdout=mock.MagicMock())
-        self.assertEqual(Neighborhood.objects.count(), 5)
+        self.assertEqual(Neighborhood.objects.count(), 10)
+        self.assertEqual(Neighborhood.objects.filter(map_key__isnull=False).count(), 10)
         self.assertEqual(Item.objects.available().count(), 5)
 
     def test_refused_without_debug(self):

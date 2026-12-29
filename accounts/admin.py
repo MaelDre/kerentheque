@@ -1,13 +1,37 @@
+from django import forms
 from django.contrib import admin, messages
 
+from items.neighborhood_map import zone_choices
 from moderation.services import reactivate_user, suspend_user
 
 from .models import Neighborhood, User
 
 
+class NeighborhoodAdminForm(forms.ModelForm):
+    # A closed list of the drawn zones rather than free text, to avoid typos in the identifiers.
+    map_key = forms.ChoiceField(
+        label="Zone de la carte",
+        required=False,
+        help_text="La zone du plan qui représente ce quartier. Une zone ne peut servir qu'à un seul quartier.",
+    )
+
+    class Meta:
+        model = Neighborhood
+        fields = ["name", "position", "is_active", "map_key"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["map_key"].choices = [("", "Aucune zone")] + zone_choices()
+
+    def clean_map_key(self):
+        # Store NULL, not "", when no zone is chosen: several neighbourhoods may have no zone.
+        return self.cleaned_data["map_key"] or None
+
+
 @admin.register(Neighborhood)
 class NeighborhoodAdmin(admin.ModelAdmin):
-    list_display = ["name", "position", "is_active"]
+    form = NeighborhoodAdminForm
+    list_display = ["name", "position", "is_active", "map_key"]
     list_editable = ["position", "is_active"]
     search_fields = ["name"]
 
