@@ -42,6 +42,19 @@ Supprimer les comptes créés lors d'une demande de lien mais jamais utilisés :
 uv run --env-file .env python manage.py purge_unused_accounts
 ```
 
+### Régénérer la carte des quartiers
+
+Le plan des quartiers (`items/data/neighborhood_map.json`) est calculé une fois à partir
+des contours officiels (Ville de Lorient et IGN, Licence Ouverte 2.0), puis versionné.
+Si les zones changent, relancer le script (bibliothèque standard Python uniquement),
+contrôler l'aperçu, puis redéployer :
+
+```sh
+python3 scripts/build_neighborhood_map.py --preview /tmp/apercu-carte.svg
+```
+
+Le cadre, les noms courts et les positions des libellés se règlent en tête du script.
+
 ## Configuration
 
 Toutes les variables d'environnement sont documentées dans `.env.example`.
@@ -103,6 +116,11 @@ python manage.py createsuperuser
 
 Ensuite, créer au moins un quartier dans l'admin (`/admin/`, Comptes › Quartiers)
 avant la première inscription.
+
+Pour que la carte des quartiers affiche des nombres, associer chaque quartier à sa
+zone dans l'admin (champ « Zone de la carte »). Une zone sans quartier associé reste
+affichée, sans nombre ni lien. Après association, la somme des nombres de la carte de
+la page « Le projet » doit être égale au compteur d'objets de l'accueil.
 
 ### Tester l'image en local
 

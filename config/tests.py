@@ -1,7 +1,8 @@
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
-from accounts.factories import make_item, make_user
+from accounts.factories import make_item, make_neighborhood, make_user
 
 PROJECT_LINK = f'href="{reverse("project")}"'
 BANNER = 'class="project-banner"'
@@ -22,6 +23,49 @@ class ProjectPageTests(TestCase):
         titles = ["Pourquoi ?", "Comment ça marche ?", "Qui sommes-nous ?", "Les prochaines étapes"]
         positions = [content.index(f"<h2>{title}</h2>") for title in titles]
         self.assertEqual(positions, sorted(positions))
+
+
+class ProjectMapTests(TestCase):
+    """Map of the available items per neighbourhood, on the page "Le projet"."""
+
+    def setUp(self):
+        self.centre = make_neighborhood("Centre-ville", map_key="56121_01")
+        self.queven = make_neighborhood("Quéven", map_key="56185")
+        self.lanester = make_neighborhood("Lanester", map_key="56098")
+        centre_owner = make_user(pseudo="alicecentre", neighborhood=self.centre)
+        for _ in range(12):
+            make_item(owner=centre_owner)
+        make_item(owner=centre_owner, deleted_at=timezone.now())
+        for _ in range(4):
+            make_item(owner=make_user(neighborhood=self.queven))
+        make_item(owner=make_user(neighborhood=self.queven, is_active=False))
+
+    def counts(self, response):
+        return {entry["neighborhood"]: entry["count"] for entry in response.context["neighborhood_map"]["entries"]}
+
+    def test_map_in_how_it_works_section(self):
+        content = self.client.get(reverse("project")).content.decode()
+        position = content.index('<figure class="neighborhood-map">')
+        self.assertLess(content.index("<h2>Comment ça marche ?</h2>"), position)
+        self.assertLess(position, content.index("<h2>Qui sommes-nous ?</h2>"))
+        self.assertIn("Où se trouvent les objets déjà proposés", content)
+
+    def test_totals_exclude_deleted_items_and_suspended_owners(self):
+        counts = self.counts(self.client.get(reverse("project")))
+        self.assertEqual((counts[self.centre], counts[self.queven], counts[self.lanester]), (12, 4, 0))
+
+    def test_zones_link_to_the_filtered_catalogue(self):
+        response = self.client.get(reverse("project"))
+        expected = f'href="{reverse("items:catalog")}?neighborhood={self.lanester.pk}"'
+        self.assertContains(response, expected + ' tabindex="-1"')
+        self.assertContains(response, expected + ">Lanester</a>")
+        self.assertNotContains(response, 'aria-current="page">Lanester')
+
+    def test_same_numbers_for_members_and_no_pseudo_for_visitors(self):
+        anonymous = self.client.get(reverse("project"))
+        self.assertNotContains(anonymous, "alicecentre")
+        self.client.force_login(make_user(neighborhood=self.lanester))
+        self.assertEqual(self.counts(self.client.get(reverse("project"))), self.counts(anonymous))
 
 
 class ProjectLinksTests(TestCase):

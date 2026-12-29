@@ -1,6 +1,7 @@
 from django.core import mail
 from unittest import mock
 
+from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
@@ -10,6 +11,7 @@ from contacts.services import refuse, send_request
 
 from .milestones import MilestoneProgress, milestone_progress
 from .models import Category, Item
+from .neighborhood_map import build_map, counts_for_queryset, load_map
 from .search import normalize
 
 
@@ -436,3 +438,159 @@ class HeaderLogoTests(TestCase):
         from django.template.loader import render_to_string
 
         self.assert_logo(render_to_string("500.html"))
+
+
+class NeighborhoodMapTests(TestCase):
+    """Zones of the map, their numbers and links, and the text equivalent."""
+
+    def setUp(self):
+        self.centre = make_neighborhood("Centre-ville", map_key="56121_01", position=10)
+        self.queven = make_neighborhood("Quéven", map_key="56185", position=20)
+
+    def build(self, counts=None, selected=None):
+        return build_map(counts or {}, url_for=lambda neighborhood: f"/?neighborhood={neighborhood.pk}", selected=selected)
+
+    def zone(self, data, key):
+        return next(zone for zone in data["zones"] if zone["key"] == key)
+
+    def entry(self, data, neighborhood):
+        return next((entry for entry in data["entries"] if entry["neighborhood"] == neighborhood), None)
+
+    def test_data_file_has_the_ten_zones(self):
+        keys = [zone["key"] for zone in load_map()["zones"]]
+        self.assertEqual(
+            sorted(keys),
+            ["56036", "56098", "56107", "56121_01", "56121_02", "56121_03", "56121_04", "56121_05", "56162", "56185"],
+        )
+
+    def test_mapped_zone_shows_zero_and_stays_a_link(self):
+        zone = self.zone(self.build({self.centre.pk: 3}), "56185")
+        self.assertEqual((zone["count"], zone["url"]), (0, f"/?neighborhood={self.queven.pk}"))
+        self.assertEqual(zone["title"], "Quéven")
+
+    def test_unmapped_zone_has_no_number_and_no_link(self):
+        zone = self.zone(self.build(), "56036")
+        self.assertIsNone(zone["count"])
+        self.assertIsNone(zone["url"])
+        self.assertEqual(zone["title"], "Caudan")
+
+    def test_neighborhood_without_zone_is_only_in_the_list(self):
+        port = make_neighborhood("Port")
+        data = self.build({port.pk: 2})
+        self.assertEqual(self.entry(data, port)["count"], 2)
+        self.assertNotIn(port, [zone["neighborhood"] for zone in data["zones"]])
+
+    def test_inactive_neighborhood_has_a_number_but_no_link(self):
+        self.queven.is_active = False
+        self.queven.save()
+        zone = self.zone(self.build({self.queven.pk: 4}), "56185")
+        self.assertEqual((zone["count"], zone["url"]), (4, None))
+        entry = self.entry(self.build({self.queven.pk: 4}), self.queven)
+        self.assertEqual((entry["count"], entry["url"]), (4, None))
+
+    def test_inactive_neighborhood_without_items_is_not_listed(self):
+        self.queven.is_active = False
+        self.queven.save()
+        self.assertIsNone(self.entry(self.build(), self.queven))
+
+    def test_list_follows_the_neighborhood_order(self):
+        early = make_neighborhood("Lanester", position=1)
+        names = [entry["neighborhood"].name for entry in self.build()["entries"]]
+        self.assertLess(names.index("Lanester"), names.index("Centre-ville"))
+        self.assertLess(names.index("Centre-ville"), names.index("Quéven"))
+        self.assertTrue(early.is_active)
+
+    def test_selected_zone_is_flagged_and_drawn_last(self):
+        data = self.build(selected=self.centre)
+        self.assertEqual(data["zones"][-1]["neighborhood"], self.centre)
+        self.assertTrue(data["zones"][-1]["selected"])
+        self.assertEqual([zone["selected"] for zone in data["zones"]].count(True), 1)
+        self.assertTrue(self.entry(data, self.centre)["selected"])
+
+    def test_counts_for_queryset_groups_by_neighborhood(self):
+        owner = make_user(neighborhood=self.centre)
+        make_item(owner=owner)
+        make_item(owner=owner, name="Scie")
+        make_item(owner=make_user(neighborhood=self.queven))
+        counts = counts_for_queryset(Item.objects.available())
+        self.assertEqual((counts[self.centre.pk], counts[self.queven.pk]), (2, 1))
+
+    def test_rendered_map(self):
+        html = render_to_string(
+            "items/neighborhood_map.html", {"map": self.build({self.centre.pk: 3}, selected=self.centre), "caption": "Légende"}
+        )
+        self.assertIn('aria-hidden="true" focusable="false"', html)
+        self.assertIn(f'<a href="/?neighborhood={self.centre.pk}" tabindex="-1">', html)
+        self.assertIn("<title>Centre-ville</title>", html)
+        self.assertIn(f'<a href="/?neighborhood={self.centre.pk}" aria-current="page">Centre-ville</a>&nbsp;: 3 objets <strong>(sélectionné)</strong>', html)
+        self.assertIn("Quéven</a>&nbsp;: 0 objet\n", html)
+        self.assertIn("Contours : Ville de Lorient, IGN — Licence Ouverte 2.0", html)
+        self.assertNotIn("http", html)
+        self.assertNotIn("<script", html)
+
+
+class CatalogMapTests(TestCase):
+    """Map under the catalogue: items of the current page, every filter applied, filtering by click."""
+
+    def setUp(self):
+        self.centre = make_neighborhood("Centre-ville", map_key="56121_01")
+        self.lanester = make_neighborhood("Lanester", map_key="56098")
+        self.ploemeur = make_neighborhood("Ploemeur", map_key="56162")
+        self.bricolage = Category.objects.get(name="Bricolage")
+        centre_owner = make_user(neighborhood=self.centre)
+        for _ in range(3):
+            make_item(owner=centre_owner, name="Scie", category=self.bricolage)
+        for _ in range(2):
+            make_item(owner=make_user(neighborhood=self.lanester), name="Tente")
+
+    def map_html(self, **params):
+        html = self.client.get(reverse("items:catalog"), params).content.decode()
+        if '<figure class="neighborhood-map">' not in html:
+            return None
+        return html.split('<figure class="neighborhood-map">')[1].split("</figure>")[0]
+
+    def test_map_under_the_list_counts_the_page(self):
+        response = self.client.get(reverse("items:catalog"))
+        html = response.content.decode()
+        self.assertLess(html.index('class="item-list'), html.index('<figure class="neighborhood-map">'))
+        context_map = response.context["neighborhood_map"]
+        counts = {entry["neighborhood"].name: entry["count"] for entry in context_map["entries"]}
+        self.assertEqual((counts["Centre-ville"], counts["Lanester"], counts["Ploemeur"]), (3, 2, 0))
+        self.assertEqual(sum(counts.values()), len(response.context["page"].object_list))
+        self.assertIn("Répartition des objets de cette page", self.map_html())
+
+    @override_settings(CATALOG_PAGE_SIZE=2)
+    def test_map_limited_to_the_current_page(self):
+        # Most recent first: page 1 holds the 2 tents of Lanester, page 2 two saws of the centre.
+        response = self.client.get(reverse("items:catalog"), {"page": 2})
+        counts = {entry["neighborhood"]: entry["count"] for entry in response.context["neighborhood_map"]["entries"]}
+        self.assertEqual((counts[self.centre], counts[self.lanester]), (2, 0))
+
+    def test_zone_link_filters_and_keeps_search_and_category(self):
+        html = self.map_html(q="scie", category=self.bricolage.pk, page=1)
+        expected = f'href="?q=scie&amp;category={self.bricolage.pk}&amp;neighborhood={self.ploemeur.pk}"'
+        self.assertIn(expected + ' tabindex="-1"', html)
+        self.assertIn(expected + ">Ploemeur</a>", html)
+        self.assertNotIn("page=", html)
+
+    def test_selected_zone_link_removes_the_neighborhood_filter(self):
+        response = self.client.get(reverse("items:catalog"), {"q": "scie", "category": self.bricolage.pk, "neighborhood": self.centre.pk})
+        html = response.content.decode().split('<figure class="neighborhood-map">')[1]
+        self.assertIn(f'href="?q=scie&amp;category={self.bricolage.pk}" aria-current="page">Centre-ville</a>', html)
+        zone = next(zone for zone in response.context["neighborhood_map"]["zones"] if zone["selected"])
+        self.assertEqual(zone["neighborhood"], self.centre)
+
+    def test_selected_link_without_other_filter_goes_back_to_the_catalogue(self):
+        html = self.map_html(neighborhood=self.centre.pk)
+        self.assertIn('href="/" aria-current="page">Centre-ville</a>', html)
+
+    def test_map_follows_the_neighborhood_filter(self):
+        response = self.client.get(reverse("items:catalog"), {"neighborhood": self.centre.pk})
+        zones = {zone["key"]: zone for zone in response.context["neighborhood_map"]["zones"]}
+        self.assertEqual((zones["56121_01"]["count"], zones["56098"]["count"]), (3, 0))
+        self.assertTrue(zones["56121_01"]["selected"])
+
+    def test_no_map_without_results(self):
+        response = self.client.get(reverse("items:catalog"), {"q": "introuvable"})
+        self.assertContains(response, "Aucun objet ne correspond")
+        self.assertIsNone(self.map_html(q="introuvable"))

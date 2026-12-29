@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.urls import include, path
-from django.views.generic import TemplateView
+
+from items.views import project
 
 admin.site.site_header = "Administration Kerentheque"
 admin.site.site_title = "Kerentheque"
@@ -9,7 +10,7 @@ admin.site.index_template = "admin/kerentheque_index.html"
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("le-projet/", TemplateView.as_view(template_name="project.html"), name="project"),
+    path("le-projet/", project, name="project"),
     path("compte/", include("accounts.urls")),
     path("", include("contacts.urls")),
     path("", include("moderation.urls")),

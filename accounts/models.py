@@ -13,6 +13,16 @@ class Neighborhood(models.Model):
     name = models.CharField("nom", max_length=100, unique=True)
     position = models.PositiveIntegerField("ordre d'affichage", default=0)
     is_active = models.BooleanField("actif", default=True)
+    # Official identifier of the map zone (see items/data/neighborhood_map.json). Null rather than
+    # blank when unset, so that several neighbourhoods without a zone do not break uniqueness.
+    map_key = models.CharField(
+        "zone de la carte",
+        max_length=20,
+        unique=True,
+        null=True,
+        blank=True,
+        error_messages={"unique": "Cette zone de la carte est déjà associée à un autre quartier."},
+    )
 
     class Meta:
         ordering = ["position", "name"]

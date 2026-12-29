@@ -3,8 +3,8 @@ from django.urls import reverse
 from django.utils import timezone
 from sesame.utils import get_query_string
 
-from accounts.factories import make_item, make_user
-from accounts.models import User
+from accounts.factories import make_item, make_neighborhood, make_user
+from accounts.models import Neighborhood, User
 from accounts.services import delete_account
 from contacts.models import ContactRequest
 from contacts.services import send_request
@@ -117,6 +117,65 @@ class AdminModerationTests(TestCase):
             self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
         self.assertEqual(self.client.get(reverse("admin:accounts_user_change", args=[self.owner.pk])).status_code, 200)
         self.assertEqual(self.client.get(reverse("admin:items_item_change", args=[self.item.pk])).status_code, 200)
+
+
+class NeighborhoodMapKeyAdminTests(TestCase):
+    """Association of a neighbourhood with a zone of the map, in the admin."""
+
+    def setUp(self):
+        self.client.force_login(make_user(is_staff=True, is_superuser=True))
+        self.lanester = make_neighborhood("Lanester")
+
+    def save(self, neighborhood, **data):
+        values = {"name": neighborhood.name, "position": neighborhood.position, "is_active": "on", "map_key": ""}
+        values.update(data)
+        return self.client.post(reverse("admin:accounts_neighborhood_change", args=[neighborhood.pk]), values)
+
+    def test_zone_is_chosen_from_the_drawn_zones(self):
+        response = self.client.get(reverse("admin:accounts_neighborhood_change", args=[self.lanester.pk]))
+        self.assertContains(response, '<option value="56098">56098 — Lanester</option>', html=True)
+        self.assertContains(response, '<option value="56121_01">56121_01 — Centre-ville</option>', html=True)
+
+    def test_associate_zone(self):
+        response = self.save(self.lanester, map_key="56098")
+        self.assertRedirects(response, reverse("admin:accounts_neighborhood_changelist"))
+        self.lanester.refresh_from_db()
+        self.assertEqual(self.lanester.map_key, "56098")
+
+    def test_unknown_zone_refused(self):
+        response = self.save(self.lanester, map_key="99999")
+        self.assertEqual(response.status_code, 200)
+        self.lanester.refresh_from_db()
+        self.assertIsNone(self.lanester.map_key)
+
+    def test_zone_already_used_refused(self):
+        other = make_neighborhood("Autre", map_key="56098")
+        response = self.save(self.lanester, map_key="56098")
+        self.assertContains(response, "Cette zone de la carte est déjà associée à un autre quartier.")
+        self.lanester.refresh_from_db()
+        self.assertIsNone(self.lanester.map_key)
+        other.refresh_from_db()
+        self.assertEqual(other.map_key, "56098")
+
+    def test_several_neighborhoods_without_zone(self):
+        other = make_neighborhood("Autre")
+        self.assertRedirects(self.save(self.lanester), reverse("admin:accounts_neighborhood_changelist"))
+        self.assertRedirects(self.save(other), reverse("admin:accounts_neighborhood_changelist"))
+        without_zone = Neighborhood.objects.filter(pk__in=[self.lanester.pk, other.pk], map_key__isnull=True)
+        self.assertEqual(without_zone.count(), 2)
+
+    def test_remove_association(self):
+        self.lanester.map_key = "56098"
+        self.lanester.save()
+        self.save(self.lanester, map_key="")
+        self.lanester.refresh_from_db()
+        self.assertIsNone(self.lanester.map_key)
+
+    def test_rename_keeps_zone(self):
+        self.save(self.lanester, map_key="56098")
+        self.save(self.lanester, name="Lanester (ville)", map_key="56098")
+        self.lanester.refresh_from_db()
+        self.assertEqual((self.lanester.name, self.lanester.map_key), ("Lanester (ville)", "56098"))
 
 
 class PlatformStatsTests(TestCase):

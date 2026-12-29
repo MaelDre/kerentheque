@@ -264,6 +264,36 @@ hgroup:has(.wave-underline) h1 { margin-bottom: var(--space-1); }
 
 .pagination { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); }
 
+/* Neighbourhood map: the plan, then its text equivalent (side by side from 768px). */
+.neighborhood-map { margin: var(--space-8) 0 var(--space-6); }
+.neighborhood-map figcaption { font-weight: 700; margin-bottom: var(--space-3); }
+.neighborhood-map-plan { display: block; width: 100%; height: auto; max-width: 640px; }
+.neighborhood-map-plan .zone {
+  fill: var(--brand-tint);
+  stroke: var(--border-strong); stroke-width: 1.5px; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke; /* Same line width whatever the size of the map. */
+}
+.neighborhood-map-plan a { cursor: pointer; }
+.neighborhood-map-plan a:hover .zone { fill: var(--accent-tint); }
+/* Selected zone: thick dark outline (and bold name, below); the fill only adds to it. */
+.neighborhood-map-plan .zone.zone-selected { fill: var(--accent-tint); stroke: var(--ink); stroke-width: 4px; }
+/* Zone not linked to any neighbourhood yet: no number, no link. */
+.neighborhood-map-plan .zone.zone-unmapped { fill: var(--surface-raised); stroke-dasharray: 4 4; }
+/* Labels in SVG units: 1000 units across the map. Ink on the zone fills is above 10:1. */
+.neighborhood-map-plan .zone-label {
+  fill: var(--ink); font-size: 24px; text-anchor: middle;
+  pointer-events: none; /* Clicks go through the label to its zone. */
+}
+.neighborhood-map-plan .zone-label-selected { font-weight: 700; }
+.neighborhood-map-plan .zone-count { font-size: 32px; font-weight: 700; }
+.neighborhood-map-list { padding-left: var(--space-6); }
+.neighborhood-map-list li { margin-bottom: var(--space-1); }
+.neighborhood-map-sources { color: var(--ink-muted); margin: 0; }
+@media (min-width: 768px) {
+  .neighborhood-map { display: grid; grid-template-columns: 3fr 2fr; gap: 0 var(--space-6); align-items: start; }
+  .neighborhood-map figcaption, .neighborhood-map-sources { grid-column: 1 / -1; }
+}
+
 /* Évite tout débordement horizontal sur petit écran */
 main, article { overflow-wrap: anywhere; }
 
